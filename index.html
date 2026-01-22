@@ -3,112 +3,101 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Калькулятор Колец</title>
+    <title>PRO Калькулятор Колец</title>
     <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #1e1e1e;
-            color: #e0e0e0;
-            display: flex;
-            justify-content: center;
-            padding: 20px;
-        }
-        .container {
-            background-color: #2d2d2d;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-            max-width: 500px;
-            width: 100%;
-        }
-        h2, h3 { color: #4caf50; text-align: center; }
-        .section {
-            background: #383838;
-            padding: 15px;
-            margin-bottom: 15px;
-            border-radius: 5px;
-            border-left: 5px solid #4caf50;
-        }
+        body { font-family: 'Segoe UI', sans-serif; background-color: #121212; color: #e0e0e0; padding: 20px; }
+        .container { max-width: 600px; margin: 0 auto; background: #1e1e1e; padding: 20px; border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.5); }
+        h2 { color: #4caf50; text-align: center; margin-bottom: 5px; }
+        .subtitle { text-align: center; color: #888; font-size: 0.9em; margin-bottom: 20px; }
+        
+        .control-panel { background: #2c2c2c; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #444; }
+        .radio-group { display: flex; gap: 15px; margin-top: 5px; }
+        
+        .section { background: #252525; padding: 15px; margin-bottom: 15px; border-radius: 6px; border-left: 4px solid #4caf50; }
         .section.right { border-left-color: #2196f3; }
         .section.belt { border-left-color: #ff9800; }
         
-        label { display: block; margin-top: 10px; font-size: 0.9em; color: #aaa; }
-        select {
-            width: 100%;
-            padding: 8px;
-            margin-top: 5px;
-            background: #1e1e1e;
-            color: white;
-            border: 1px solid #555;
-            border-radius: 4px;
-        }
-        .result-box {
-            background: #000;
-            padding: 15px;
-            text-align: center;
-            font-size: 1.5em;
-            font-weight: bold;
-            color: #4caf50;
-            border-radius: 5px;
-            margin-top: 20px;
-        }
-        .sub-result { font-size: 0.8em; color: #888; text-align: right; margin-top: 5px;}
-        .global-note { font-size: 0.8em; color: #777; text-align: center; margin-bottom: 15px; font-style: italic;}
+        label { display: block; font-size: 0.85em; color: #aaa; margin-top: 8px; }
+        select, input { width: 100%; padding: 8px; margin-top: 4px; background: #333; color: white; border: 1px solid #555; border-radius: 4px; box-sizing: border-box;}
+        
+        .row { display: flex; gap: 10px; }
+        .col { flex: 1; }
+
+        .details { font-family: monospace; font-size: 0.85em; color: #fe5; margin-top: 8px; background: #000; padding: 8px; border-radius: 4px; }
+        
+        .result-box { background: #000; padding: 20px; text-align: center; border-radius: 8px; margin-top: 20px; border: 1px solid #333; }
+        .result-val { font-size: 2em; font-weight: bold; color: #4caf50; }
+        
+        .debug-info { margin-top: 5px; font-size: 0.8em; color: #666; }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h2>Калькулятор Колец</h2>
-    <div class="global-note">Глобальный бонус +25% включен в расчеты</div>
+    <h2>Калькулятор Колец v2.0</h2>
+    <div class="subtitle">С детальным разбором расчета</div>
+
+    <div class="control-panel">
+        <label>Метод расчета (экспериментально)</label>
+        <div class="radio-group">
+            <label><input type="radio" name="calcMethod" value="mult" checked onchange="calculate()"> Мультипликативный (x1.25 xПояс)</label>
+            <label><input type="radio" name="calcMethod" value="add" onchange="calculate()"> Аддитивный (1 + 0.25 + Пояс)</label>
+        </div>
+        <label><input type="checkbox" id="roundSteps" onchange="calculate()" checked> Округлять промежуточные значения (как в играх)</label>
+    </div>
 
     <!-- ПОЯС -->
     <div class="section belt">
         <h3>Пояс</h3>
-        <label>Бонус для ЛЕВЫХ колец (%)</label>
-        <select id="beltLeft" onchange="calculate()"></select>
-        
-        <label>Бонус для ПРАВОГО кольца (%)</label>
-        <select id="beltRight" onchange="calculate()"></select>
+        <div class="row">
+            <div class="col">
+                <label>Левые кольца (%)</label>
+                <input type="number" id="beltLeft" value="36" oninput="calculate()">
+            </div>
+            <div class="col">
+                <label>Правое кольцо (%)</label>
+                <input type="number" id="beltRight" value="36" oninput="calculate()">
+            </div>
+        </div>
     </div>
 
-    <!-- КОЛЬЦО 1 (ЛЕВОЕ) -->
+    <!-- КОЛЬЦО 1 -->
     <div class="section">
         <h3>Левое кольцо №1</h3>
-        <label>Имплисит (6-15%)</label>
-        <select id="r1_imp" onchange="calculate()"></select>
-        <label>Эксплисит (-30 - +31%)</label>
-        <select id="r1_exp" onchange="calculate()"></select>
-        <div class="sub-result">Итог: <span id="r1_res">0</span>%</div>
+        <div class="row">
+            <div class="col"><label>Имплисит</label><select id="r1_imp" onchange="calculate()"></select></div>
+            <div class="col"><label>Эксплисит</label><select id="r1_exp" onchange="calculate()"></select></div>
+        </div>
+        <div class="details" id="r1_debug">...</div>
     </div>
 
-    <!-- КОЛЬЦО 2 (ЛЕВОЕ) -->
+    <!-- КОЛЬЦО 2 -->
     <div class="section">
         <h3>Левое кольцо №2</h3>
-        <label>Имплисит (6-15%)</label>
-        <select id="r2_imp" onchange="calculate()"></select>
-        <label>Эксплисит (-30 - +31%)</label>
-        <select id="r2_exp" onchange="calculate()"></select>
-        <div class="sub-result">Итог: <span id="r2_res">0</span>%</div>
+        <div class="row">
+            <div class="col"><label>Имплисит</label><select id="r2_imp" onchange="calculate()"></select></div>
+            <div class="col"><label>Эксплисит</label><select id="r2_exp" onchange="calculate()"></select></div>
+        </div>
+        <div class="details" id="r2_debug">...</div>
     </div>
 
-    <!-- КОЛЬЦО 3 (ПРАВОЕ) -->
+    <!-- КОЛЬЦО 3 -->
     <div class="section right">
         <h3>Правое кольцо</h3>
-        <label>Имплисит (6-15%)</label>
-        <select id="r3_imp" onchange="calculate()"></select>
-        <label>Эксплисит (-30 - +31%)</label>
-        <select id="r3_exp" onchange="calculate()"></select>
-        <div class="sub-result">Итог: <span id="r3_res">0</span>%</div>
+        <div class="row">
+            <div class="col"><label>Имплисит</label><select id="r3_imp" onchange="calculate()"></select></div>
+            <div class="col"><label>Эксплисит</label><select id="r3_exp" onchange="calculate()"></select></div>
+        </div>
+        <div class="details" id="r3_debug">...</div>
     </div>
 
     <div class="result-box">
-        Всего: <span id="totalResult">0</span>%
+        Итого: <div class="result-val" id="totalResult">0%</div>
+        <div class="debug-info">Ожидаемое значение: -108% (при входных -30/-30/-30)</div>
     </div>
 </div>
 
 <script>
-    // Генерация опций для выпадающих списков
     function populateSelect(id, min, max, def) {
         const select = document.getElementById(id);
         for (let i = min; i <= max; i++) {
@@ -120,54 +109,84 @@
         }
     }
 
-    // Заполнение списков диапазонами из ТЗ
-    // Имплисит: 6-15
-    populateSelect("r1_imp", 6, 15, 8); 
-    populateSelect("r2_imp", 6, 15, 6);
-    populateSelect("r3_imp", 6, 15, 15);
-
-    // Эксплисит: -30 до +31
-    populateSelect("r1_exp", -30, 31, -30);
-    populateSelect("r2_exp", -30, 31, -27);
-    populateSelect("r3_exp", -30, 31, 5);
-
-    // Пояс: 16-37 (но добавил от 0 на всякий случай, поставил дефолт как в примере)
-    populateSelect("beltLeft", 0, 50, 25);
-    populateSelect("beltRight", 0, 50, 20);
+    populateSelect("r1_imp", 6, 15, 6); populateSelect("r1_exp", -30, 31, -30);
+    populateSelect("r2_imp", 6, 15, 6); populateSelect("r2_exp", -30, 31, -30);
+    populateSelect("r3_imp", 6, 15, 6); populateSelect("r3_exp", -30, 31, -30);
 
     function calculate() {
-        // Константа
-        const GLOBAL_MOD = 1.25;
+        const method = document.querySelector('input[name="calcMethod"]:checked').value;
+        const doRound = document.getElementById('roundSteps').checked;
+        
+        const GLOBAL_PCT = 0.25;
+        const beltL_val = parseFloat(document.getElementById('beltLeft').value) / 100;
+        const beltR_val = parseFloat(document.getElementById('beltRight').value) / 100;
 
-        // Получаем значения пояса
-        const beltL = 1 + (parseInt(document.getElementById('beltLeft').value) / 100);
-        const beltR = 1 + (parseInt(document.getElementById('beltRight').value) / 100);
+        let total = 0;
 
-        // Функция расчета одного кольца
-        function getRingValue(impId, expId, beltMod) {
+        function calcRing(impId, expId, beltVal, debugId) {
             const imp = parseInt(document.getElementById(impId).value);
             const exp = parseInt(document.getElementById(expId).value);
             
-            // Формула: (Imp + Exp) * 1.25 * BeltMultiplier
-            return (imp + exp) * GLOBAL_MOD * beltMod;
+            let impRes, expRes;
+
+            // Логика расчета
+            if (method === 'mult') {
+                // Мультипликативный: Base * 1.25 * (1 + Belt)
+                // Считаем отдельно части, чтобы видеть округление
+                const globalMod = 1 + GLOBAL_PCT;       // 1.25
+                const beltMod = 1 + beltVal;            // 1.36
+                
+                // Шаг 1: Применяем глобал
+                let i_g = imp * globalMod;
+                let e_g = exp * globalMod;
+                
+                // Шаг 2: Применяем пояс
+                let i_final = i_g * beltMod;
+                let e_final = e_g * beltMod;
+
+                if (doRound) {
+                    // Игры часто округляют компоненты. Пробуем floor или round
+                    impRes = Math.round(i_final);
+                    expRes = Math.round(e_final);
+                } else {
+                    impRes = i_final;
+                    expRes = e_final;
+                }
+
+            } else {
+                // Аддитивный: Base * (1 + 0.25 + Belt)
+                const totalMod = 1 + GLOBAL_PCT + beltVal; // 1.61
+                
+                let i_final = imp * totalMod;
+                let e_final = exp * totalMod;
+
+                if (doRound) {
+                    impRes = Math.round(i_final);
+                    expRes = Math.round(e_final);
+                } else {
+                    impRes = i_final;
+                    expRes = e_final;
+                }
+            }
+
+            const ringTotal = impRes + expRes;
+            
+            // Вывод деталей расчета для отладки
+            document.getElementById(debugId).innerHTML = 
+                `Imp: ${imp} -> ${Number(impRes.toFixed(2))}% <br>` +
+                `Exp: ${exp} -> ${Number(expRes.toFixed(2))}% <br>` +
+                `Итог: <b>${Number(ringTotal.toFixed(2))}%</b>`;
+
+            return ringTotal;
         }
 
-        // Расчет каждого кольца
-        const res1 = getRingValue('r1_imp', 'r1_exp', beltL);
-        const res2 = getRingValue('r2_imp', 'r2_exp', beltL);
-        const res3 = getRingValue('r3_imp', 'r3_exp', beltR);
+        total += calcRing('r1_imp', 'r1_exp', beltL_val, 'r1_debug');
+        total += calcRing('r2_imp', 'r2_exp', beltL_val, 'r2_debug');
+        total += calcRing('r3_imp', 'r3_exp', beltR_val, 'r3_debug');
 
-        // Обновление промежуточных итогов (округляем до 4 знаков для точности)
-        document.getElementById('r1_res').innerText = Number(res1.toFixed(4));
-        document.getElementById('r2_res').innerText = Number(res2.toFixed(4));
-        document.getElementById('r3_res').innerText = Number(res3.toFixed(4));
-
-        // Общий итог
-        const total = res1 + res2 + res3;
-        document.getElementById('totalResult').innerText = Number(total.toFixed(4));
+        document.getElementById('totalResult').innerText = Number(total.toFixed(2)) + "%";
     }
 
-    // Первичный расчет при загрузке
     calculate();
 </script>
 
